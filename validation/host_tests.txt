@@ -1,0 +1,22 @@
+normal: PASS
+vibration-rise: early sample 7, critical sample 15; accelerated host test
+vibration-rise: PASS
+temperature-rise: early sample 7, critical sample 15; accelerated host test
+temperature-rise: PASS
+transient-spike: PASS
+warning-recovery: PASS
+critical: PASS
+sensor-error: PASS
+legacy: PASS
+--hardware mocked: PASS
+--imu-only mocked: PASS
+imu-open mocked: PASS
+temp-open mocked: PASS
+imu-read mocked: PASS
+temp-read mocked: PASS
+imu-nan mocked: PASS
+temp-nan mocked: PASS
+imu-close mocked: PASS
+temp-close mocked: PASS
+CLI rejection: PASS
+Temperature CRC/decode, boundary, invalid-input, MMIO-denial and clock-failure tests: PASS

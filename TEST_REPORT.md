@@ -1,0 +1,7 @@
+# R6 validation report
+
+Host Linux GCC C11, -Wall -Wextra -Werror, mock hardware sensor interfaces, no physical GPIO actions, inherited scheduling. See validation/host_tests.txt for actual test output. Eight independent scenario tests, two mock acquisition modes, eight injected hardware failure paths, four invalid CLI cases and temperature decoding tests passed. The actual DS18B20 source was compiled for the decode tests with fake MMIO and clock interfaces.
+
+Two additional host simulations used the default 1000 ms sample and prediction periods. Both produced the first early WARNING at sample 7, before the warning threshold, and CRITICAL at sample 15. Vibration early value 0.018 g (warning 0.026 g), temperature early value 30.1 C (warning 32 C). Decision-to-decision lead time was approximately 8.000 s for each. See validation/*-default.csv and *_host.log. Synthetic fixtures are designed tests, not independent physical evidence or industrial performance claims.
+
+Pending: QNX ARM64 compilation, actual SCHED_RR priority checks on QNX, hardware regression, physical protection validation, broader real-world trend validation. The temperature timing retry issue and stale lock recovery are not fixed; physical sensor drivers remain unchanged. Queue cleanup changes address downstream consumer failure and result publication ordering, not an exhaustive concurrency proof. No failure-time forecast, certified interlock, or ML classifier is claimed.

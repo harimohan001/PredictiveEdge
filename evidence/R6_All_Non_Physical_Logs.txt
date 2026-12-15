@@ -1,0 +1,392 @@
+R6 — CONSOLIDATED NON-PHYSICAL VALIDATION LOGS
+12 December 2026 | QNX / Raspberry Pi 4
+Scope: user-provided R6 console results only; synthetic data, no physical sensor readings or GPIO actions.
+Provenance: legacy, help, vibration-rise, temperature-rise and transient-spike transcribed/reconstructed from conversation; the remaining five runs copied from the uploaded RTOS and simulation log. Duplicate pasted runs omitted. Not the original CSV files; host-side mock-test logs are not included.
+Summary: 8 independent scenarios completed (99 samples total), plus 15 samples in RTOS repeat = 114 samples. Vibration and temperature lead times: 8 seconds each before critical threshold. RTOS priorities: alert 21, prediction 20, sensor 10 (RR). These tests do not establish physical failure prediction or shutdown performance.
+
+
+=== 1. Legacy / Momentics console ===
+PredictiveMaintenance | R6 | proactive trend monitoring
+SYNTHETIC SIMULATION: hardware is NOT read; GPIO actions prohibited.
+Mode=simulation | windows=29 | IMU=/dev/i2c1 | temperature=enabled
+Simulation scenario: legacy
+Limits inclusive: WARNING >= 0.026000 g or 32.000 C; CRITICAL >= 0.035000 g or 35.000 C
+Warning confirm=3; clear confirm=3; trend window=5; trend confirm=3
+Experimental rise limits: 0.002000 g/min, 0.500 C/min. No failure-time prediction.
+Prediction period=1000 ms; fresh-data/startup deadline=10000 ms
+Hardware: 200-frame IMU windows, nominal 100 Hz / 20 Hz bench profile; identity 0x70 model unverified.
+IMU then temperature: sequential, not continuous gap-free acquisition.
+Configure verified I2C driver separately: 25 kHz, unit 1 in the tested arrangement.
+Motor-stop GPIO27/22=DISABLED; no auto-start, no rearm, no physical-stop feedback.
+This is a hackathon prototype, not a certified protective interlock. SIGKILL/power loss cannot be handled in software.
+Requested final CSV: /tmp/sensor_log.csv
+Staging/failed CSV: /tmp/sensor_log.csv.partial
+Scheduling alert: actual_policy=2 actual_priority=10 (RR=2)
+Scheduling prediction: actual_policy=2 actual_priority=10 (RR=2)
+Scheduling sensor: actual_policy=2 actual_priority=10 (RR=2)
+Synthetic sample 1 | Time: 0.000 s | Temperature: 29.5000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 2 | Time: 1.001 s | Temperature: 29.5000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 3 | Time: 2.001 s | Temperature: 29.5000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 4 | Time: 3.001 s | Temperature: 29.5000 C | Combined RMS: 0.020000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 5 | Time: 4.001 s | Temperature: 29.5000 C | Combined RMS: 0.020000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 6 | Time: 5.001 s | Temperature: 29.5000 C | Combined RMS: 0.020000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+[ALERT] Sample 7: NORMAL -> WARNING_PENDING; experimental monitoring condition changed.
+Synthetic sample 7 | Time: 6.001 s | Temperature: 29.5000 C | Combined RMS: 0.030000 g | Status: WARNING_PENDING | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+[RECOVERY] Sample 8: WARNING_PENDING -> NORMAL; readings returned within experimental limits.
+Synthetic sample 8 | Time: 7.001 s | Temperature: 29.5000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 9 | Time: 8.001 s | Temperature: 29.5000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 10 | Time: 9.001 s | Temperature: 29.5000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+[ALERT] Sample 11: NORMAL -> WARNING_PENDING; experimental monitoring condition changed.
+Synthetic sample 11 | Time: 10.001 s | Temperature: 32.0000 C | Combined RMS: 0.011000 g | Status: WARNING_PENDING | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 12 | Time: 11.001 s | Temperature: 32.0000 C | Combined RMS: 0.011000 g | Status: WARNING_PENDING | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+[ALERT] Sample 13: WARNING_PENDING -> WARNING; experimental monitoring condition changed.
+Synthetic sample 13 | Time: 12.001 s | Temperature: 32.0000 C | Combined RMS: 0.011000 g | Status: WARNING | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+[STOP RECOMMENDED] reason=critical_threshold_inclusive; GPIO actions DISABLED; operator must remove motor power
+[ALERT] Sample 14: WARNING -> CRITICAL; experimental monitoring condition changed.
+Synthetic sample 14 | Time: 13.001 s | Temperature: 35.0000 C | Combined RMS: 0.011000 g | Status: CRITICAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 15 | Time: 14.001 s | Temperature: 29.5000 C | Combined RMS: 0.011000 g | Status: CRITICAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 16 | Time: 15.001 s | Temperature: 29.5000 C | Combined RMS: 0.011000 g | Status: CRITICAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 17 | Time: 16.001 s | Temperature: 29.5000 C | Combined RMS: 0.011000 g | Status: CRITICAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED_STOP_RECOMMENDED
+[ALERT] Sample 18: CRITICAL -> SENSOR_ERROR; invalid reading, machine health unknown.
+Synthetic sample 18 | Time: 17.001 s | Temperature: nan C | Combined RMS: 0.011000 g | Status: SENSOR_ERROR | Trend: WARMUP | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 19 | Time: 18.001 s | Temperature: 29.5000 C | Combined RMS: 0.011000 g | Status: SENSOR_ERROR | Trend: WARMUP | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 20 | Time: 19.001 s | Temperature: 29.5000 C | Combined RMS: 0.011000 g | Status: SENSOR_ERROR | Trend: WARMUP | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 21 | Time: 20.001 s | Temperature: 29.5000 C | Combined RMS: 0.011000 g | Status: SENSOR_ERROR | Trend: WARMUP | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 22 | Time: 21.001 s | Temperature: 29.0000 C | Combined RMS: 0.011000 g | Status: SENSOR_ERROR | Trend: WARMUP | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 23 | Time: 22.001 s | Temperature: 29.0500 C | Combined RMS: 0.011200 g | Status: SENSOR_ERROR | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 24 | Time: 23.001 s | Temperature: 29.1000 C | Combined RMS: 0.011400 g | Status: SENSOR_ERROR | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 25 | Time: 24.001 s | Temperature: 29.1500 C | Combined RMS: 0.011600 g | Status: SENSOR_ERROR | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 26 | Time: 25.001 s | Temperature: 29.2000 C | Combined RMS: 0.011800 g | Status: SENSOR_ERROR | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 27 | Time: 26.001 s | Temperature: 29.2500 C | Combined RMS: 0.012000 g | Status: SENSOR_ERROR | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 28 | Time: 27.001 s | Temperature: 29.3000 C | Combined RMS: 0.012200 g | Status: SENSOR_ERROR | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 29 | Time: 28.001 s | Temperature: 29.3500 C | Combined RMS: 0.012400 g | Status: SENSOR_ERROR | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED_STOP_RECOMMENDED
+Session end: samples=29 status=COMPLETE stop=DISABLED_STOP_RECOMMENDED
+Completed CSV: /tmp/sensor_log.csv
+Synthetic simulation complete. CSV saved.
+
+=== CLI help ===
+$ /tmp/PredictiveMaintenance --help
+Usage: /tmp/PredictiveMaintenance [--simulation | --hardware | --imu-only] [options]
+  --windows N                  1..1000 hardware windows (default 5)
+  --scenario NAME              simulation only: legacy, normal, vibration-rise, temperature-rise,
+                               transient-spike, warning-recovery, critical, sensor-error
+  --output PATH                NEW writable CSV filename
+  --i2c-device PATH            default /dev/i2c1; configure driver separately
+  --enable-motor-stop          REAL hardware stop requests on GPIO27/22
+                               no auto-start/restart, no physical feedback
+  --warn-vibration G           default 0.026
+  --critical-vibration G       default 0.035 (inclusive)
+  --warn-temperature C         default 32
+  --critical-temperature C     default 35 (inclusive)
+  --warning-confirm N          default 3 consecutive windows
+  --clear-confirm N            default 3 below-warning windows
+  --trend-window N             3..64, default 5
+  --trend-confirm N            default 3 consecutive upward-trend decisions
+  --vibration-rise-per-min G   default 0.002 g/min
+  --temperature-rise-per-min C default 0.5 C/min
+  --prediction-period-ms N     default 1000, monotonic absolute timer
+  --stale-ms N                 default 10000; startup/fresh-data budget
+  --simulation-period-ms N     default 1000; synthetic source only
+  --gpio-timeout-ms N          default 1000 PER stop command
+  --require-rt                 fail if requested RR priorities unavailable
+  --no-rt                      explicitly use inherited scheduling
+  --lock-file PATH             default /tmp/PredictiveMaintenance.lock
+  --help
+Default: SIMULATION, no GPIO actions. All health limits are EXPERIMENTAL.
+No remaining-life or mechanical-fault prediction is claimed.
+$
+
+=== 2. Vibration rise ===
+$ /tmp/PredictiveMaintenance --simulation --scenario vibration-rise --output /tmp/r6_vibration_prediction.csv
+PredictiveMaintenance | R6 | proactive trend monitoring
+SYNTHETIC SIMULATION: hardware is NOT read; GPIO actions prohibited.
+Mode=simulation | windows=15 | IMU=/dev/i2c1 | temperature=enabled
+Simulation scenario: vibration-rise
+Limits inclusive: WARNING >= 0.026000 g or 32.000 C; CRITICAL >= 0.035000 g or 35.000 C
+Warning confirm=3; clear confirm=3; trend window=5; trend confirm=3
+Experimental rise limits: 0.002000 g/min, 0.500 C/min. No failure-time prediction.
+Prediction period=1000 ms; fresh-data/startup deadline=10000 ms
+Hardware: 200-frame IMU windows, nominal 100 Hz / 20 Hz bench profile; identity 0x70 model unverified.
+IMU then temperature: sequential, not continuous gap-free acquisition.
+Configure verified I2C driver separately: 25 kHz, unit 1 in the tested arrangement.
+Motor-stop GPIO27/22=DISABLED; no auto-start, no rearm, no physical-stop feedback.
+This is a hackathon prototype, not a certified protective interlock. SIGKILL/power loss cannot be handled in software.
+Requested final CSV: /tmp/r6_vibration_prediction.csv
+Staging/failed CSV: /tmp/r6_vibration_prediction.csv.partial
+Scheduling alert: actual_policy=2 actual_priority=10 (RR=2)
+Scheduling prediction: actual_policy=2 actual_priority=10 (RR=2)
+Scheduling sensor: actual_policy=2 actual_priority=10 (RR=2)
+Synthetic sample 1 | Time: 0.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 2 | Time: 1.001 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 3 | Time: 2.001 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 4 | Time: 3.001 s | Temperature: 28.0000 C | Combined RMS: 0.012000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 5 | Time: 4.001 s | Temperature: 28.0000 C | Combined RMS: 0.014000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 6 | Time: 5.001 s | Temperature: 28.0000 C | Combined RMS: 0.016000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+[ALERT] Sample 7: NORMAL -> WARNING; experimental monitoring condition changed.
+[PREDICTIVE ALERT] Sample 7: VIBRATION rising; RMS=0.018000 g, slope=0.108000 g/min (experimental).
+Synthetic sample 7 | Time: 6.001 s | Temperature: 28.0000 C | Combined RMS: 0.018000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 8 | Time: 7.001 s | Temperature: 28.0000 C | Combined RMS: 0.020000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 9 | Time: 8.001 s | Temperature: 28.0000 C | Combined RMS: 0.022000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 10 | Time: 9.001 s | Temperature: 28.0000 C | Combined RMS: 0.024000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 11 | Time: 10.001 s | Temperature: 28.0000 C | Combined RMS: 0.026000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 12 | Time: 11.001 s | Temperature: 28.0000 C | Combined RMS: 0.028000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 13 | Time: 12.001 s | Temperature: 28.0000 C | Combined RMS: 0.030000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 14 | Time: 13.001 s | Temperature: 28.0000 C | Combined RMS: 0.033000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+[STOP RECOMMENDED] reason=critical_threshold_inclusive; GPIO actions DISABLED; operator must remove motor power
+[ALERT] Sample 15: WARNING -> CRITICAL; experimental monitoring condition changed.
+Synthetic sample 15 | Time: 14.001 s | Temperature: 28.0000 C | Combined RMS: 0.036000 g | Status: CRITICAL | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED_STOP_RECOMMENDED
+Session end: samples=15 status=COMPLETE stop=DISABLED_STOP_RECOMMENDED
+Completed CSV: /tmp/r6_vibration_prediction.csv
+Synthetic simulation complete. CSV saved.
+
+=== 3. Temperature rise ===
+$ /tmp/PredictiveMaintenance --simulation --scenario temperature-rise --output /tmp/r6_temperature_prediction.csv
+PredictiveMaintenance | R6 | proactive trend monitoring
+SYNTHETIC SIMULATION: hardware is NOT read; GPIO actions prohibited.
+Mode=simulation | windows=15 | IMU=/dev/i2c1 | temperature=enabled
+Simulation scenario: temperature-rise
+Limits inclusive: WARNING >= 0.026000 g or 32.000 C; CRITICAL >= 0.035000 g or 35.000 C
+Warning confirm=3; clear confirm=3; trend window=5; trend confirm=3
+Experimental rise limits: 0.002000 g/min, 0.500 C/min. No failure-time prediction.
+Prediction period=1000 ms; fresh-data/startup deadline=10000 ms
+Hardware: 200-frame IMU windows, nominal 100 Hz / 20 Hz bench profile; identity 0x70 model unverified.
+IMU then temperature: sequential, not continuous gap-free acquisition.
+Configure verified I2C driver separately: 25 kHz, unit 1 in the tested arrangement.
+Motor-stop GPIO27/22=DISABLED; no auto-start, no rearm, no physical-stop feedback.
+This is a hackathon prototype, not a certified protective interlock. SIGKILL/power loss cannot be handled in software.
+Requested final CSV: /tmp/r6_temperature_prediction.csv
+Staging/failed CSV: /tmp/r6_temperature_prediction.csv.partial
+Scheduling alert: actual_policy=2 actual_priority=10 (RR=2)
+Scheduling prediction: actual_policy=2 actual_priority=10 (RR=2)
+Scheduling sensor: actual_policy=2 actual_priority=10 (RR=2)
+Synthetic sample 1 | Time: 0.000 s | Temperature: 29.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 2 | Time: 1.000 s | Temperature: 29.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 3 | Time: 2.000 s | Temperature: 29.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 4 | Time: 3.000 s | Temperature: 29.2000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 5 | Time: 4.000 s | Temperature: 29.5000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 6 | Time: 5.000 s | Temperature: 29.8000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+[ALERT] Sample 7: NORMAL -> WARNING; experimental monitoring condition changed.
+[PREDICTIVE ALERT] Sample 7: TEMPERATURE rising; reading=30.1000 C, slope=16.800003 C/min (experimental).
+Synthetic sample 7 | Time: 6.000 s | Temperature: 30.1000 C | Combined RMS: 0.011000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 8 | Time: 7.000 s | Temperature: 30.4000 C | Combined RMS: 0.011000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 9 | Time: 8.000 s | Temperature: 30.7000 C | Combined RMS: 0.011000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 10 | Time: 9.000 s | Temperature: 31.0000 C | Combined RMS: 0.011000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 11 | Time: 10.000 s | Temperature: 31.5000 C | Combined RMS: 0.011000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 12 | Time: 11.000 s | Temperature: 32.0000 C | Combined RMS: 0.011000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 13 | Time: 12.000 s | Temperature: 33.0000 C | Combined RMS: 0.011000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 14 | Time: 13.000 s | Temperature: 34.0000 C | Combined RMS: 0.011000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+[STOP RECOMMENDED] reason=critical_threshold_inclusive; GPIO actions DISABLED; operator must remove motor power
+[ALERT] Sample 15: WARNING -> CRITICAL; experimental monitoring condition changed.
+Synthetic sample 15 | Time: 14.000 s | Temperature: 35.0000 C | Combined RMS: 0.011000 g | Status: CRITICAL | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED_STOP_RECOMMENDED
+Session end: samples=15 status=COMPLETE stop=DISABLED_STOP_RECOMMENDED
+Completed CSV: /tmp/r6_temperature_prediction.csv
+Synthetic simulation complete. CSV saved.
+
+=== 4. Transient spike ===
+$ /tmp/PredictiveMaintenance --simulation --scenario transient-spike --output /tmp/r6_transient_spike.csv
+PredictiveMaintenance | R6 | proactive trend monitoring
+SYNTHETIC SIMULATION: hardware is NOT read; GPIO actions prohibited.
+Mode=simulation | windows=10 | IMU=/dev/i2c1 | temperature=enabled
+Simulation scenario: transient-spike
+Limits inclusive: WARNING >= 0.026000 g or 32.000 C; CRITICAL >= 0.035000 g or 35.000 C
+Warning confirm=3; clear confirm=3; trend window=5; trend confirm=3
+Experimental rise limits: 0.002000 g/min, 0.500 C/min. No failure-time prediction.
+Prediction period=1000 ms; fresh-data/startup deadline=10000 ms
+Hardware: 200-frame IMU windows, nominal 100 Hz / 20 Hz bench profile; identity 0x70 model unverified.
+IMU then temperature: sequential, not continuous gap-free acquisition.
+Configure verified I2C driver separately: 25 kHz, unit 1 in the tested arrangement.
+Motor-stop GPIO27/22=DISABLED; no auto-start, no rearm, no physical-stop feedback.
+This is a hackathon prototype, not a certified protective interlock. SIGKILL/power loss cannot be handled in software.
+Requested final CSV: /tmp/r6_transient_spike.csv
+Staging/failed CSV: /tmp/r6_transient_spike.csv.partial
+Scheduling alert: actual_policy=2 actual_priority=10 (RR=2)
+Scheduling prediction: actual_policy=2 actual_priority=10 (RR=2)
+Scheduling sensor: actual_policy=2 actual_priority=10 (RR=2)
+Synthetic sample 1 | Time: 0.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 2 | Time: 1.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 3 | Time: 2.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 4 | Time: 3.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 5 | Time: 4.000 s | Temperature: 28.0000 C | Combined RMS: 0.024000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 6 | Time: 5.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 7 | Time: 6.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 8 | Time: 7.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 9 | Time: 8.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 10 | Time: 9.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Session end: samples=10 status=COMPLETE stop=DISABLED
+Completed CSV: /tmp/r6_transient_spike.csv
+Synthetic simulation complete. CSV saved.
+
+=== 5–9. Normal, warning recovery, critical, sensor error, RTOS verification (uploaded console log) ===
+/tmp/PredictiveMaintenance --simulation --scenario normal --output /tmp/r6_normal.csv
+PredictiveMaintenance | R6 | proactive trend monitoring
+SYNTHETIC SIMULATION: hardware is NOT read; GPIO actions prohibited.
+Mode=simulation | windows=10 | IMU=/dev/i2c1 | temperature=enabled
+Simulation scenario: normal
+Limits inclusive: WARNING >= 0.026000 g or 32.000 C; CRITICAL >= 0.035000 g or 35.000 C
+Warning confirm=3; clear confirm=3; trend window=5; trend confirm=3
+Experimental rise limits: 0.002000 g/min, 0.500 C/min. No failure-time prediction.
+Prediction period=1000 ms; fresh-data/startup deadline=10000 ms
+Hardware: 200-frame IMU windows, nominal 100 Hz / 20 Hz bench profile; identity 0x70 model unverified.
+IMU then temperature: sequential, not continuous gap-free acquisition.
+Configure verified I2C driver separately: 25 kHz, unit 1 in the tested arrangement.
+Motor-stop GPIO27/22=DISABLED; no auto-start, no rearm, no physical-stop feedback.
+This is a hackathon prototype, not a certified protective interlock. SIGKILL/power loss cannot be handled in software.
+Requested final CSV: /tmp/r6_normal.csv
+Staging/failed CSV: /tmp/r6_normal.csv.partial
+Scheduling alert: actual_policy=2 actual_priority=10 (RR=2)
+Scheduling prediction: actual_policy=2 actual_priority=10 (RR=2)
+Scheduling sensor: actual_policy=2 actual_priority=10 (RR=2)
+Synthetic sample 1 | Time: 0.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 2 | Time: 1.000 s | Temperature: 28.0000 C | Combined RMS: 0.011100 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 3 | Time: 2.000 s | Temperature: 28.0000 C | Combined RMS: 0.010900 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 4 | Time: 3.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 5 | Time: 4.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 6 | Time: 5.000 s | Temperature: 28.0000 C | Combined RMS: 0.011100 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 7 | Time: 6.000 s | Temperature: 28.0000 C | Combined RMS: 0.010900 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 8 | Time: 7.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 9 | Time: 8.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 10 | Time: 9.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Session end: samples=10 status=COMPLETE stop=DISABLED
+Completed CSV: /tmp/r6_normal.csv
+Synthetic simulation complete. CSV saved.
+$ 
+$ /tmp/PredictiveMaintenance --simulation --scenario warning-recovery --output /tmp/r6_warning_recovery.csv
+PredictiveMaintenance | R6 | proactive trend monitoring
+SYNTHETIC SIMULATION: hardware is NOT read; GPIO actions prohibited.
+Mode=simulation | windows=9 | IMU=/dev/i2c1 | temperature=enabled
+Simulation scenario: warning-recovery
+Limits inclusive: WARNING >= 0.026000 g or 32.000 C; CRITICAL >= 0.035000 g or 35.000 C
+Warning confirm=3; clear confirm=3; trend window=5; trend confirm=3
+Experimental rise limits: 0.002000 g/min, 0.500 C/min. No failure-time prediction.
+Prediction period=1000 ms; fresh-data/startup deadline=10000 ms
+Hardware: 200-frame IMU windows, nominal 100 Hz / 20 Hz bench profile; identity 0x70 model unverified.
+IMU then temperature: sequential, not continuous gap-free acquisition.
+Configure verified I2C driver separately: 25 kHz, unit 1 in the tested arrangement.
+Motor-stop GPIO27/22=DISABLED; no auto-start, no rearm, no physical-stop feedback.
+This is a hackathon prototype, not a certified protective interlock. SIGKILL/power loss cannot be handled in software.
+Requested final CSV: /tmp/r6_warning_recovery.csv
+Staging/failed CSV: /tmp/r6_warning_recovery.csv.partial
+Scheduling alert: actual_policy=2 actual_priority=10 (RR=2)
+Scheduling prediction: actual_policy=2 actual_priority=10 (RR=2)
+Scheduling sensor: actual_policy=2 actual_priority=10 (RR=2)
+Synthetic sample 1 | Time: 0.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+[ALERT] Sample 2: NORMAL -> WARNING_PENDING; experimental monitoring condition changed.
+Synthetic sample 2 | Time: 1.001 s | Temperature: 28.0000 C | Combined RMS: 0.027000 g | Status: WARNING_PENDING | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 3 | Time: 2.001 s | Temperature: 28.0000 C | Combined RMS: 0.027000 g | Status: WARNING_PENDING | Trend: WARMUP | Stop: DISABLED
+[ALERT] Sample 4: WARNING_PENDING -> WARNING; experimental monitoring condition changed.
+Synthetic sample 4 | Time: 3.001 s | Temperature: 28.0000 C | Combined RMS: 0.027000 g | Status: WARNING | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 5 | Time: 4.001 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: WARNING | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 6 | Time: 5.001 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: WARNING | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+[RECOVERY] Sample 7: WARNING -> NORMAL; readings returned within experimental limits.
+Synthetic sample 7 | Time: 6.001 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 8 | Time: 7.001 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 9 | Time: 8.001 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Session end: samples=9 status=COMPLETE stop=DISABLED
+Completed CSV: /tmp/r6_warning_recovery.csv
+Synthetic simulation complete. CSV saved.
+$ 
+$ /tmp/PredictiveMaintenance --simulation --scenario critical --output /tmp/r6_critical.csv
+PredictiveMaintenance | R6 | proactive trend monitoring
+SYNTHETIC SIMULATION: hardware is NOT read; GPIO actions prohibited.
+Mode=simulation | windows=6 | IMU=/dev/i2c1 | temperature=enabled
+Simulation scenario: critical
+Limits inclusive: WARNING >= 0.026000 g or 32.000 C; CRITICAL >= 0.035000 g or 35.000 C
+Warning confirm=3; clear confirm=3; trend window=5; trend confirm=3
+Experimental rise limits: 0.002000 g/min, 0.500 C/min. No failure-time prediction.
+Prediction period=1000 ms; fresh-data/startup deadline=10000 ms
+Hardware: 200-frame IMU windows, nominal 100 Hz / 20 Hz bench profile; identity 0x70 model unverified.
+IMU then temperature: sequential, not continuous gap-free acquisition.
+Configure verified I2C driver separately: 25 kHz, unit 1 in the tested arrangement.
+Motor-stop GPIO27/22=DISABLED; no auto-start, no rearm, no physical-stop feedback.
+This is a hackathon prototype, not a certified protective interlock. SIGKILL/power loss cannot be handled in software.
+Requested final CSV: /tmp/r6_critical.csv
+Staging/failed CSV: /tmp/r6_critical.csv.partial
+Scheduling alert: actual_policy=2 actual_priority=10 (RR=2)
+Scheduling prediction: actual_policy=2 actual_priority=10 (RR=2)
+Scheduling sensor: actual_policy=2 actual_priority=10 (RR=2)
+Synthetic sample 1 | Time: 0.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+[STOP RECOMMENDED] reason=critical_threshold_inclusive; GPIO actions DISABLED; operator must remove motor power
+[ALERT] Sample 2: NORMAL -> CRITICAL; experimental monitoring condition changed.
+Synthetic sample 2 | Time: 1.000 s | Temperature: 28.0000 C | Combined RMS: 0.035000 g | Status: CRITICAL | Trend: WARMUP | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 3 | Time: 2.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: CRITICAL | Trend: WARMUP | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 4 | Time: 3.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: CRITICAL | Trend: WARMUP | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 5 | Time: 4.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: CRITICAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 6 | Time: 5.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: CRITICAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED_STOP_RECOMMENDED
+Session end: samples=6 status=COMPLETE stop=DISABLED_STOP_RECOMMENDED
+Completed CSV: /tmp/r6_critical.csv
+Synthetic simulation complete. CSV saved.
+$ 
+$ /tmp/PredictiveMaintenance --simulation --scenario sensor-error --output /tmp/r6_sensor_error.csv
+PredictiveMaintenance | R6 | proactive trend monitoring
+SYNTHETIC SIMULATION: hardware is NOT read; GPIO actions prohibited.
+Mode=simulation | windows=5 | IMU=/dev/i2c1 | temperature=enabled
+Simulation scenario: sensor-error
+Limits inclusive: WARNING >= 0.026000 g or 32.000 C; CRITICAL >= 0.035000 g or 35.000 C
+Warning confirm=3; clear confirm=3; trend window=5; trend confirm=3
+Experimental rise limits: 0.002000 g/min, 0.500 C/min. No failure-time prediction.
+Prediction period=1000 ms; fresh-data/startup deadline=10000 ms
+Hardware: 200-frame IMU windows, nominal 100 Hz / 20 Hz bench profile; identity 0x70 model unverified.
+IMU then temperature: sequential, not continuous gap-free acquisition.
+Configure verified I2C driver separately: 25 kHz, unit 1 in the tested arrangement.
+Motor-stop GPIO27/22=DISABLED; no auto-start, no rearm, no physical-stop feedback.
+This is a hackathon prototype, not a certified protective interlock. SIGKILL/power loss cannot be handled in software.
+Requested final CSV: /tmp/r6_sensor_error.csv
+Staging/failed CSV: /tmp/r6_sensor_error.csv.partial
+Scheduling alert: actual_policy=2 actual_priority=10 (RR=2)
+Scheduling prediction: actual_policy=2 actual_priority=10 (RR=2)
+Scheduling sensor: actual_policy=2 actual_priority=10 (RR=2)
+Synthetic sample 1 | Time: 0.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+[STOP RECOMMENDED] reason=invalid_sensor_record; GPIO actions DISABLED; operator must remove motor power
+[ALERT] Sample 2: NORMAL -> SENSOR_ERROR; invalid reading, machine health unknown.
+Synthetic sample 2 | Time: 1.001 s | Temperature: nan C | Combined RMS: 0.011000 g | Status: SENSOR_ERROR | Trend: WARMUP | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 3 | Time: 2.001 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: SENSOR_ERROR | Trend: WARMUP | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 4 | Time: 3.001 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: SENSOR_ERROR | Trend: WARMUP | Stop: DISABLED_STOP_RECOMMENDED
+Synthetic sample 5 | Time: 4.001 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: SENSOR_ERROR | Trend: WARMUP | Stop: DISABLED_STOP_RECOMMENDED
+Session end: samples=5 status=COMPLETE stop=DISABLED_STOP_RECOMMENDED
+Completed CSV: /tmp/r6_sensor_error.csv
+Synthetic simulation complete. CSV saved.
+$ su
+Password:
+# /tmp/PredictiveMaintenance --simulation --scenario vibration-rise --require-rt --output /tmp/r6_rt_validation.csv
+PredictiveMaintenance | R6 | proactive trend monitoring
+SYNTHETIC SIMULATION: hardware is NOT read; GPIO actions prohibited.
+Mode=simulation | windows=15 | IMU=/dev/i2c1 | temperature=enabled
+Simulation scenario: vibration-rise
+Limits inclusive: WARNING >= 0.026000 g or 32.000 C; CRITICAL >= 0.035000 g or 35.000 C
+Warning confirm=3; clear confirm=3; trend window=5; trend confirm=3
+Experimental rise limits: 0.002000 g/min, 0.500 C/min. No failure-time prediction.
+Prediction period=1000 ms; fresh-data/startup deadline=10000 ms
+Hardware: 200-frame IMU windows, nominal 100 Hz / 20 Hz bench profile; identity 0x70 model unverified.
+IMU then temperature: sequential, not continuous gap-free acquisition.
+Configure verified I2C driver separately: 25 kHz, unit 1 in the tested arrangement.
+Motor-stop GPIO27/22=DISABLED; no auto-start, no rearm, no physical-stop feedback.
+This is a hackathon prototype, not a certified protective interlock. SIGKILL/power loss cannot be handled in software.
+Requested final CSV: /tmp/r6_rt_validation.csv
+Staging/failed CSV: /tmp/r6_rt_validation.csv.partial
+Scheduling alert: actual_policy=2 actual_priority=21 (RR=2)
+Scheduling prediction: actual_policy=2 actual_priority=20 (RR=2)
+Scheduling sensor: actual_policy=2 actual_priority=10 (RR=2)
+Synthetic sample 1 | Time: 0.000 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 2 | Time: 1.001 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 3 | Time: 2.001 s | Temperature: 28.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 4 | Time: 3.001 s | Temperature: 28.0000 C | Combined RMS: 0.012000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 5 | Time: 4.001 s | Temperature: 28.0000 C | Combined RMS: 0.014000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 6 | Time: 5.001 s | Temperature: 28.0000 C | Combined RMS: 0.016000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+[ALERT] Sample 7: NORMAL -> WARNING; experimental monitoring condition changed.
+[PREDICTIVE ALERT] Sample 7: VIBRATION rising; RMS=0.018000 g, slope=0.108000 g/min (experimental).
+Synthetic sample 7 | Time: 6.001 s | Temperature: 28.0000 C | Combined RMS: 0.018000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 8 | Time: 7.001 s | Temperature: 28.0000 C | Combined RMS: 0.020000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 9 | Time: 8.001 s | Temperature: 28.0000 C | Combined RMS: 0.022000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 10 | Time: 9.001 s | Temperature: 28.0000 C | Combined RMS: 0.024000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 11 | Time: 10.001 s | Temperature: 28.0000 C | Combined RMS: 0.026000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 12 | Time: 11.001 s | Temperature: 28.0000 C | Combined RMS: 0.028000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 13 | Time: 12.001 s | Temperature: 28.0000 C | Combined RMS: 0.030000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 14 | Time: 13.001 s | Temperature: 28.0000 C | Combined RMS: 0.033000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+[STOP RECOMMENDED] reason=critical_threshold_inclusive; GPIO actions DISABLED; operator must remove motor power
+[ALERT] Sample 15: WARNING -> CRITICAL; experimental monitoring condition changed.
+Synthetic sample 15 | Time: 14.001 s | Temperature: 28.0000 C | Combined RMS: 0.036000 g | Status: CRITICAL | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED_STOP_RECOMMENDED
+Session end: samples=15 status=COMPLETE stop=DISABLED_STOP_RECOMMENDED
+Completed CSV: /tmp/r6_rt_validation.csv
+Synthetic simulation complete. CSV saved.
+# 
+

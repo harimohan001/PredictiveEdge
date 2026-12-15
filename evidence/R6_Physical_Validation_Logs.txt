@@ -1,0 +1,234 @@
+ls -lh /tmp/PredictiveMaintenance
+-rwxrwxrwx  2 root root 141K 1970-01-01 02:30 /tmp/PredictiveMaintenance
+# 
+# /tmp/PredictiveMaintenance --help
+Usage: /tmp/PredictiveMaintenance [--simulation | --hardware | --imu-only] [options]
+  --windows N                  1..1000 hardware windows (default 5)
+  --scenario NAME              simulation only: legacy, normal, vibration-rise, temperature-rise,
+                               transient-spike, warning-recovery, critical, sensor-error
+  --output PATH                NEW writable CSV filename
+  --i2c-device PATH            default /dev/i2c1; configure driver separately
+  --enable-motor-stop          REAL hardware stop requests on GPIO27/22
+                               no auto-start/restart, no physical feedback
+  --warn-vibration G           default 0.026
+  --critical-vibration G       default 0.035 (inclusive)
+  --warn-temperature C         default 32
+  --critical-temperature C     default 35 (inclusive)
+  --warning-confirm N          default 3 consecutive windows
+  --clear-confirm N            default 3 below-warning windows
+  --trend-window N             3..64, default 5
+  --trend-confirm N            default 3 consecutive upward-trend decisions
+  --vibration-rise-per-min G   default 0.002 g/min
+  --temperature-rise-per-min C default 0.5 C/min
+  --prediction-period-ms N     default 1000, monotonic absolute timer
+  --stale-ms N                 default 10000; startup/fresh-data budget
+  --simulation-period-ms N     default 1000; synthetic source only
+  --gpio-timeout-ms N          default 1000 PER stop command
+  --require-rt                 fail if requested RR priorities unavailable
+  --no-rt                      explicitly use inherited scheduling
+  --lock-file PATH             default /tmp/PredictiveMaintenance.lock
+  --help
+Default: SIMULATION, no GPIO actions. All health limits are EXPERIMENTAL.
+No remaining-life or mechanical-fault prediction is claimed.
+# 
+# pidin | grep Predictive
+# slay i2c-bcm2711
+# 
+# i2c-bcm2711 -p0xfe804000 --b25000 --u1 &
+[1] 1187848
+# 
+# ls /dev/i2c1
+/dev/i2c1
+[1] + Done                 i2c-bcm2711 -p0xfe804000 --b25000 --u1 
+# 
+# gpio-bcm2711 set 17 ip pn
+# 
+# gpio-bcm2711 set 27 op pn dl
+# 
+# gpio-bcm2711 set 22 op pn dl
+# 
+# gpio-bcm2711 get 17,27,22
+GPIO 17: level=1 fsel=0 func=INPUT pull=NONE
+GPIO 22: level=0 fsel=1 func=OUTPUT pull=NONE
+GPIO 27: level=0 fsel=1 func=OUTPUT pull=NONE
+# /tmp/PredictiveMaintenance --hardware --windows 20 --output /tmp/r6_sensor_val_baseline_01.csv
+PredictiveMaintenance | R6 | proactive trend monitoring
+EXPERIMENTAL HARDWARE MONITORING: real data; limits are NOT validated fault limits.
+Mode=hardware | windows=20 | IMU=/dev/i2c1 | temperature=enabled
+Limits inclusive: WARNING >= 0.026000 g or 32.000 C; CRITICAL >= 0.035000 g or 35.000 C
+Warning confirm=3; clear confirm=3; trend window=5; trend confirm=3
+Experimental rise limits: 0.002000 g/min, 0.500 C/min. No failure-time prediction.
+Prediction period=1000 ms; fresh-data/startup deadline=10000 ms
+Hardware: 200-frame IMU windows, nominal 100 Hz / 20 Hz bench profile; identity 0x70 model unverified.
+IMU then temperature: sequential, not continuous gap-free acquisition.
+Configure verified I2C driver separately: 25 kHz, unit 1 in the tested arrangement.
+Motor-stop GPIO27/22=DISABLED; no auto-start, no rearm, no physical-stop feedback.
+This is a hackathon prototype, not a certified protective interlock. SIGKILL/power loss cannot be handled in software.
+Requested final CSV: /tmp/r6_sensor_val_baseline_01.csv
+Staging/failed CSV: /tmp/r6_sensor_val_baseline_01.csv.partial
+Scheduling alert: actual_policy=2 actual_priority=21 (RR=2)
+Scheduling prediction: actual_policy=2 actual_priority=20 (RR=2)
+Scheduling sensor: actual_policy=2 actual_priority=10 (RR=2)
+IMU: identity 0x70 at address 0x68 (bench profile, model unverified)
+TEMP driver R5.1: conversion-start BUSY check enabled; CRC and timing guards retained
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.202 collection_s=2.003920
+TEMP read attempt=1/3 phase=confirm_conversion_busy fault=conversion_start_not_observed_busy error=11 observed_ns=0
+Window 1 | Time: 3.105 s | Temperature: 27.5625 C | Combined RMS: 0.002516 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.212 collection_s=2.009920
+Window 2 | Time: 5.951 s | Temperature: 27.5000 C | Combined RMS: 0.002691 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.201 collection_s=2.009920
+Window 3 | Time: 8.797 s | Temperature: 27.5000 C | Combined RMS: 0.001821 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.201 collection_s=2.009920
+Window 4 | Time: 11.643 s | Temperature: 27.5000 C | Combined RMS: 0.001603 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.201 collection_s=2.009920
+Window 5 | Time: 14.489 s | Temperature: 27.5000 C | Combined RMS: 0.001696 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.202 collection_s=2.008920
+Window 6 | Time: 17.335 s | Temperature: 27.5625 C | Combined RMS: 0.001602 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.201 collection_s=2.008920
+Window 7 | Time: 20.180 s | Temperature: 27.5000 C | Combined RMS: 0.001591 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.205 collection_s=2.009920
+Window 8 | Time: 23.026 s | Temperature: 27.5000 C | Combined RMS: 0.001685 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.201 collection_s=2.009920
+Window 9 | Time: 25.872 s | Temperature: 27.5625 C | Combined RMS: 0.001686 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.201 collection_s=2.009920
+Window 10 | Time: 28.718 s | Temperature: 27.5000 C | Combined RMS: 0.002284 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.203 collection_s=2.009920
+Window 11 | Time: 31.564 s | Temperature: 27.5625 C | Combined RMS: 0.002274 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.203 collection_s=2.009920
+Window 12 | Time: 34.410 s | Temperature: 27.5625 C | Combined RMS: 0.001772 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.213 collection_s=2.009920
+Window 13 | Time: 37.256 s | Temperature: 27.5625 C | Combined RMS: 0.001957 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.201 collection_s=2.009920
+Window 14 | Time: 40.102 s | Temperature: 27.5000 C | Combined RMS: 0.002090 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.202 collection_s=2.009920
+Window 15 | Time: 42.948 s | Temperature: 27.5000 C | Combined RMS: 0.002211 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.201 collection_s=2.009920
+Window 16 | Time: 45.794 s | Temperature: 27.5000 C | Combined RMS: 0.002616 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.213 collection_s=2.008919
+Window 17 | Time: 48.639 s | Temperature: 27.5625 C | Combined RMS: 0.002017 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.204 collection_s=2.009920
+Window 18 | Time: 51.485 s | Temperature: 27.5000 C | Combined RMS: 0.001935 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.204 collection_s=2.009920
+Window 19 | Time: 54.331 s | Temperature: 27.5000 C | Combined RMS: 0.002295 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.201 collection_s=2.009920
+Window 20 | Time: 57.177 s | Temperature: 27.5000 C | Combined RMS: 0.001864 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Session end: samples=20 status=COMPLETE stop=DISABLED
+Completed CSV: /tmp/r6_sensor_val_baseline_01.csv
+Hardware acquisition complete. CSV saved.
+# 
+# cat /tmp/r6_sensor_val_baseline_01.csv
+window,elapsed_s,temperature_c,combined_vibration_rms_g,status,record_kind,mode,decision_elapsed_s,sample_age_ms,vibration_slope_g_per_min,temperature_slope_c_per_min,trend_ready,trend_alert,warning_count,clear_count,trend_count,motor_stop,reason,warning_vibration_g,critical_vibration_g,warning_temperature_c,critical_temperature_c,prediction_period_ms,warning_confirm,clear_confirm,trend_window,trend_confirm,vibration_rise_limit_g_per_min,temperature_rise_limit_c_per_min,stale_ms,temperature_enabled,gpio_stop_enabled,scenario,vibration_trend,temperature_trend
+1,3.104835426,27.562500000,0.002516092,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,4.001607593,894.662482000,,,0,0,0,1,0,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+2,5.950836945,27.500000000,0.002690824,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,6.001605370,48.658740001,,,0,0,0,2,0,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+3,8.796836426,27.500000000,0.001821337,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,9.001605185,202.659074001,,,0,0,0,3,0,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+4,11.642835797,27.500000000,0.001603391,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,12.001604167,356.658684999,,,0,0,0,4,0,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+5,14.488841352,27.500000000,0.001695902,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,15.001606963,510.655926000,-0.005750833,-0.263527642,1,0,0,5,0,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+6,17.334835945,27.562500000,0.001602094,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,18.001604907,664.659277001,-0.004855011,0.263527642,1,0,0,6,0,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+7,20.179836222,27.500000000,0.001591100,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,21.001605352,819.659445000,-0.000973597,0.131791607,1,0,0,7,0,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+8,23.025836334,27.500000000,0.001684815,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,24.001604426,973.658407000,0.000122397,0.000018468,1,0,0,8,0,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+9,25.871837148,27.562500000,0.001685825,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,26.001604870,127.658037001,0.000131925,0.131800919,1,0,0,9,0,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+10,28.717837500,27.500000000,0.002284284,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,29.001604796,281.657611000,0.003076426,-0.131754587,1,0,0,10,1,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+11,31.563835241,27.562500000,0.002273501,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,32.001604611,435.659684999,0.004141123,0.263527746,1,0,0,11,2,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+12,34.409834500,27.562500000,0.001772404,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,35.001604444,589.660259000,0.001608270,0.263527790,1,0,0,12,0,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+13,37.255837519,27.562500000,0.001956562,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,38.001605111,743.657907000,0.000062395,0.131763848,1,0,0,13,0,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+14,40.101836222,27.500000000,0.002090475,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,41.001604982,897.659074999,-0.001485362,-0.000000062,1,0,0,14,0,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+15,42.947839389,27.500000000,0.002211180,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,43.001606074,51.657000000,0.000407788,-0.395291473,1,0,0,15,0,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+16,45.793835759,27.500000000,0.002616025,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,46.001604222,205.658778001,0.004093868,-0.395291577,1,0,0,16,1,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+17,48.638836574,27.562500000,0.002016829,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,49.001604407,360.658148000,0.001362396,-0.000027787,1,0,0,17,0,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+18,51.484836352,27.500000000,0.001935244,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,52.001606019,514.659982000,-0.001064190,0.131763888,1,0,0,18,0,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+19,54.330835797,27.500000000,0.002295091,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,55.001604815,668.659333000,-0.001081364,-0.000018532,1,0,0,19,0,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+20,57.176839852,27.500000000,0.001863515,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,58.001607907,822.658370000,-0.002586295,-0.131791605,1,0,0,20,0,DISABLED,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+20,,,,NORMAL,EVENT,EXPERIMENTAL_HARDWARE,58.001887148,,,,0,0,0,0,0,DISABLED,session_complete,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,0,hardware,0,0
+# /tmp/PredictiveMaintenance --hardware --windows 20 --enable-motor-stop --output /tmp/r6_sensor_val_fault_01.csv
+PredictiveMaintenance | R6 | proactive trend monitoring
+EXPERIMENTAL HARDWARE MONITORING: real data; limits are NOT validated fault limits.
+Mode=hardware | windows=20 | IMU=/dev/i2c1 | temperature=enabled
+Limits inclusive: WARNING >= 0.026000 g or 32.000 C; CRITICAL >= 0.035000 g or 35.000 C
+Warning confirm=3; clear confirm=3; trend window=5; trend confirm=3
+Experimental rise limits: 0.002000 g/min, 0.500 C/min. No failure-time prediction.
+Prediction period=1000 ms; fresh-data/startup deadline=10000 ms
+Hardware: 200-frame IMU windows, nominal 100 Hz / 20 Hz bench profile; identity 0x70 model unverified.
+IMU then temperature: sequential, not continuous gap-free acquisition.
+Configure verified I2C driver separately: 25 kHz, unit 1 in the tested arrangement.
+Motor-stop GPIO27/22=ENABLED EXPLICITLY; no auto-start, no rearm, no physical-stop feedback.
+This is a hackathon prototype, not a certified protective interlock. SIGKILL/power loss cannot be handled in software.
+Requested final CSV: /tmp/r6_sensor_val_fault_01.csv
+Staging/failed CSV: /tmp/r6_sensor_val_fault_01.csv.partial
+Scheduling alert: actual_policy=2 actual_priority=21 (RR=2)
+Scheduling prediction: actual_policy=2 actual_priority=20 (RR=2)
+Scheduling sensor: actual_policy=2 actual_priority=10 (RR=2)
+IMU: identity 0x70 at address 0x68 (bench profile, model unverified)
+TEMP driver R5.1: conversion-start BUSY check enabled; CRC and timing guards retained
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.202 collection_s=2.004920
+TEMP read attempt=1/3 phase=confirm_conversion_busy fault=conversion_start_not_observed_busy error=11 observed_ns=0
+Window 1 | Time: 3.105 s | Temperature: 27.5000 C | Combined RMS: 0.002890 g | Status: NORMAL | Trend: WARMUP | Stop: ARMED_NO_START
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.215 collection_s=2.009920
+Window 2 | Time: 5.951 s | Temperature: 27.5625 C | Combined RMS: 0.001965 g | Status: NORMAL | Trend: WARMUP | Stop: ARMED_NO_START
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.225 collection_s=2.009919
+Window 3 | Time: 8.797 s | Temperature: 27.5000 C | Combined RMS: 0.003439 g | Status: NORMAL | Trend: WARMUP | Stop: ARMED_NO_START
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.201 collection_s=2.009920
+Window 4 | Time: 11.643 s | Temperature: 27.5000 C | Combined RMS: 0.002554 g | Status: NORMAL | Trend: WARMUP | Stop: ARMED_NO_START
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.202 collection_s=2.009920
+Window 5 | Time: 14.489 s | Temperature: 27.5625 C | Combined RMS: 0.006235 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: ARMED_NO_START
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.201 collection_s=2.009920
+TEMP read attempt=1/3 phase=confirm_conversion_busy fault=conversion_start_not_observed_busy error=11 observed_ns=0
+Window 6 | Time: 17.345 s | Temperature: 27.5625 C | Combined RMS: 0.011138 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: ARMED_NO_START
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.231 collection_s=2.008920
+[ALERT] Sample 7: NORMAL -> WARNING; experimental monitoring condition changed.
+[PREDICTIVE ALERT] Sample 7: VIBRATION rising; RMS=0.005861 g, slope=0.028294 g/min (experimental).
+Window 7 | Time: 20.190 s | Temperature: 27.5000 C | Combined RMS: 0.005861 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: ARMED_NO_START
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.202 collection_s=2.009920
+Window 8 | Time: 23.036 s | Temperature: 27.5625 C | Combined RMS: 0.004843 g | Status: WARNING | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: ARMED_NO_START
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.201 collection_s=2.009920
+Window 9 | Time: 25.882 s | Temperature: 27.5625 C | Combined RMS: 0.003596 g | Status: WARNING | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: ARMED_NO_START
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.201 collection_s=2.009920
+[RECOVERY] Sample 10: WARNING -> NORMAL; readings returned within experimental limits.
+Window 10 | Time: 28.728 s | Temperature: 27.5625 C | Combined RMS: 0.004995 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: ARMED_NO_START
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.201 collection_s=2.008919
+Window 11 | Time: 31.574 s | Temperature: 27.5000 C | Combined RMS: 0.003815 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: ARMED_NO_START
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.201 collection_s=2.009920
+Window 12 | Time: 34.420 s | Temperature: 27.5625 C | Combined RMS: 0.004867 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: ARMED_NO_START
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.205 collection_s=2.009919
+Window 13 | Time: 37.266 s | Temperature: 27.5625 C | Combined RMS: 0.006890 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: ARMED_NO_START
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.216 collection_s=2.009920
+Window 14 | Time: 40.112 s | Temperature: 27.5000 C | Combined RMS: 0.005939 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: ARMED_NO_START
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.201 collection_s=2.009920
+Window 15 | Time: 42.958 s | Temperature: 27.5625 C | Combined RMS: 0.003971 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: ARMED_NO_START
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.203 collection_s=2.009920
+Window 16 | Time: 45.804 s | Temperature: 27.5625 C | Combined RMS: 0.005796 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: ARMED_NO_START
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.201 collection_s=2.008920
+Window 17 | Time: 48.649 s | Temperature: 27.5625 C | Combined RMS: 0.004778 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: ARMED_NO_START
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.214 collection_s=2.009920
+Window 18 | Time: 51.495 s | Temperature: 27.5625 C | Combined RMS: 0.003447 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: ARMED_NO_START
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.202 collection_s=2.009920
+Window 19 | Time: 54.341 s | Temperature: 27.5625 C | Combined RMS: 0.005735 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: ARMED_NO_START
+IMU FIFO_OK frames=200 peak_fifo_bytes=6 max_poll_gap_ms=7.203 collection_s=2.009920
+Window 20 | Time: 57.187 s | Temperature: 27.5625 C | Combined RMS: 0.003240 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: ARMED_NO_START
+[STOP] reason=normal_session_end GPIO27_result=0 GPIO22_result=0; stop command issued; physical stop NOT verified; restart latched off
+Session end: samples=20 status=COMPLETE stop=STOP_COMMAND_ISSUED_LATCHED
+Completed CSV: /tmp/r6_sensor_val_fault_01.csv
+Hardware acquisition complete. CSV saved.
+# cat /tmp/r6_sensor_val_fault_01.csv
+window,elapsed_s,temperature_c,combined_vibration_rms_g,status,record_kind,mode,decision_elapsed_s,sample_age_ms,vibration_slope_g_per_min,temperature_slope_c_per_min,trend_ready,trend_alert,warning_count,clear_count,trend_count,motor_stop,reason,warning_vibration_g,critical_vibration_g,warning_temperature_c,critical_temperature_c,prediction_period_ms,warning_confirm,clear_confirm,trend_window,trend_confirm,vibration_rise_limit_g_per_min,temperature_rise_limit_c_per_min,stale_ms,temperature_enabled,gpio_stop_enabled,scenario,vibration_trend,temperature_trend
+1,3.105443592,27.500000000,0.002890495,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,4.002268111,894.658425999,,,0,0,0,1,0,ARMED_NO_START,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+2,5.951442574,27.562500000,0.001965499,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,6.002269093,48.660426000,,,0,0,0,2,0,ARMED_NO_START,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+3,8.797443352,27.500000000,0.003438788,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,9.002267389,202.657943999,,,0,0,0,3,0,ARMED_NO_START,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+4,11.643443741,27.500000000,0.002554156,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,12.002267278,356.657443999,,,0,0,0,4,0,ARMED_NO_START,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+5,14.489440018,27.562500000,0.006234848,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,15.002267667,510.661556000,0.015342297,0.131763809,1,0,0,5,1,ARMED_NO_START,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+6,17.345443500,27.562500000,0.011138248,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,18.002267889,654.658296000,0.044553416,0.131763679,1,0,0,6,2,ARMED_NO_START,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+7,20.190442574,27.500000000,0.005860967,WARNING,SAMPLE,EXPERIMENTAL_HARDWARE,21.002268204,809.659536999,0.028293756,0.131615776,1,1,1,0,3,ARMED_NO_START,predictive_vibration_trend,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,1,0
+8,23.036442444,27.562500000,0.004842694,WARNING,SAMPLE,EXPERIMENTAL_HARDWARE,24.002267482,963.658945000,0.008871225,0.131615771,1,0,0,1,0,ARMED_NO_START,awaiting_clear_persistence,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+9,25.882442555,27.562500000,0.003596028,WARNING,SAMPLE,EXPERIMENTAL_HARDWARE,26.002269056,117.660407999,-0.024365498,-0.000074005,1,0,0,2,0,ARMED_NO_START,awaiting_clear_persistence,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+10,28.728445907,27.562500000,0.004994656,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,29.002269426,271.657425999,-0.030679662,0.131791654,1,0,0,3,0,ARMED_NO_START,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+11,31.574443815,27.500000000,0.003814983,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,32.002266908,425.657000000,-0.008306401,0.000000024,1,0,0,4,0,ARMED_NO_START,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+12,34.420439130,27.562500000,0.004866959,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,35.002267871,579.662648001,0.000563921,-0.131763977,1,0,0,5,0,ARMED_NO_START,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+13,37.266440463,27.562500000,0.006889793,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,38.002268019,733.661462998,0.013618768,-0.000000067,1,0,0,6,1,ARMED_NO_START,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+14,40.112441259,27.500000000,0.005938545,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,41.002268834,887.661481998,0.010462240,-0.131764035,1,0,0,7,2,ARMED_NO_START,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+15,42.958444963,27.562500000,0.003971220,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,43.002268389,41.657333000,0.002917897,0.131763782,1,0,0,8,0,ARMED_NO_START,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+16,45.804444370,27.562500000,0.005795557,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,46.002267148,195.656685000,-0.002237623,0.000000036,1,0,0,9,0,ARMED_NO_START,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+17,48.649442870,27.562500000,0.004777706,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,49.002268278,350.659315000,-0.009207724,0.131773136,1,0,0,10,0,ARMED_NO_START,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+18,51.495442870,27.562500000,0.003446730,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,52.002268037,504.659074000,-0.008807203,0.263564873,1,0,0,11,0,ARMED_NO_START,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+19,54.341442185,27.562500000,0.005735277,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,55.002268000,658.659721999,0.002486929,0.000000000,1,0,0,12,1,ARMED_NO_START,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+20,57.187442889,27.562500000,0.003240287,NORMAL,SAMPLE,EXPERIMENTAL_HARDWARE,58.002268574,812.659592000,-0.008755725,0.000000000,1,0,0,13,0,ARMED_NO_START,within_experimental_limits,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+20,,,,NORMAL,EVENT,EXPERIMENTAL_HARDWARE,58.026653037,,,,0,0,0,0,0,STOP_COMMAND_ISSUED_LATCHED,session_complete,0.026000000,0.035000000,32.000000000,35.000000000,1000,3,3,5,3,0.002000000,0.500000000,10000,1,1,hardware,0,0
+# 

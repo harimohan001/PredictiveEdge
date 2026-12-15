@@ -1,0 +1,7 @@
+build/
+*.o
+*.d
+*.partial
+*.lock
+.metadata/
+__pycache__/

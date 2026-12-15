@@ -1,0 +1,40 @@
+PredictiveMaintenance | R6 | proactive trend monitoring
+SYNTHETIC SIMULATION: hardware is NOT read; GPIO actions prohibited.
+Mode=simulation | windows=15 | IMU=/dev/i2c1 | temperature=enabled
+Simulation scenario: temperature-rise
+Limits inclusive: WARNING >= 0.026000 g or 32.000 C; CRITICAL >= 0.035000 g or 35.000 C
+Warning confirm=3; clear confirm=3; trend window=5; trend confirm=3
+Experimental rise limits: 0.002000 g/min, 0.500 C/min. No failure-time prediction.
+Prediction period=1000 ms; fresh-data/startup deadline=10000 ms
+Hardware: 200-frame IMU windows, nominal 100 Hz / 20 Hz bench profile; identity 0x70 model unverified.
+IMU then temperature: sequential, not continuous gap-free acquisition.
+Configure verified I2C driver separately: 25 kHz, unit 1 in the tested arrangement.
+Motor-stop GPIO27/22=DISABLED; no auto-start, no rearm, no physical-stop feedback.
+This is a hackathon prototype, not a certified protective interlock. SIGKILL/power loss cannot be handled in software.
+Requested final CSV: /tmp/r6test/temperature-default.csv
+Staging/failed CSV: /tmp/r6test/temperature-default.csv.partial
+Scheduling alert: actual_policy=0 actual_priority=0 (RR=2)
+Scheduling prediction: actual_policy=0 actual_priority=0 (RR=2)
+Scheduling sensor: actual_policy=0 actual_priority=0 (RR=2)
+Synthetic sample 1 | Time: 0.000 s | Temperature: 29.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 2 | Time: 1.000 s | Temperature: 29.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 3 | Time: 2.000 s | Temperature: 29.0000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 4 | Time: 3.000 s | Temperature: 29.2000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: WARMUP | Stop: DISABLED
+Synthetic sample 5 | Time: 4.000 s | Temperature: 29.5000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+Synthetic sample 6 | Time: 5.000 s | Temperature: 29.8000 C | Combined RMS: 0.011000 g | Status: NORMAL | Trend: NO_CONFIRMED_UPWARD_TREND | Stop: DISABLED
+[ALERT] Sample 7: NORMAL -> WARNING; experimental monitoring condition changed.
+[PREDICTIVE ALERT] Sample 7: TEMPERATURE rising; reading=30.1000 C, slope=16.800037 C/min (experimental).
+Synthetic sample 7 | Time: 6.000 s | Temperature: 30.1000 C | Combined RMS: 0.011000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 8 | Time: 7.000 s | Temperature: 30.4000 C | Combined RMS: 0.011000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 9 | Time: 8.000 s | Temperature: 30.7000 C | Combined RMS: 0.011000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 10 | Time: 9.000 s | Temperature: 31.0000 C | Combined RMS: 0.011000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 11 | Time: 10.000 s | Temperature: 31.5000 C | Combined RMS: 0.011000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 12 | Time: 11.000 s | Temperature: 32.0000 C | Combined RMS: 0.011000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 13 | Time: 12.000 s | Temperature: 33.0000 C | Combined RMS: 0.011000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+Synthetic sample 14 | Time: 13.000 s | Temperature: 34.0000 C | Combined RMS: 0.011000 g | Status: WARNING | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED
+[STOP RECOMMENDED] reason=critical_threshold_inclusive; GPIO actions DISABLED; operator must remove motor power
+[ALERT] Sample 15: WARNING -> CRITICAL; experimental monitoring condition changed.
+Synthetic sample 15 | Time: 14.000 s | Temperature: 35.0000 C | Combined RMS: 0.011000 g | Status: CRITICAL | Trend: UPWARD_EXPERIMENTAL | Stop: DISABLED_STOP_RECOMMENDED
+Session end: samples=15 status=COMPLETE stop=DISABLED_STOP_RECOMMENDED
+Completed CSV: /tmp/r6test/temperature-default.csv
+Synthetic simulation complete. CSV saved.

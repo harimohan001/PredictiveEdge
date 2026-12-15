@@ -1,0 +1,12 @@
+R6 changes relative to supplied R5 ZIP
+src/sensor/sensor_sim.c/.h: independent fixtures, legacy preserved
+src/sensor/sensor_task.c/.h: selected fixture, producer result publication ordering
+src/runtime/config.c/.h: scenario CLI validation, help defaults
+src/prediction/health.c/.h: separate trend confirmation by channel, latest above mean, two positive steps, channel-specific reason
+src/runtime/pipeline.c: event-driven channel alert messages; close decision queue if alert consumer fails
+src/logging/capture_log.c: append scenario, vibration_trend, temperature_trend (first 32 columns preserved)
+src/PredictiveMaintenance.c: R6 banner, selected scenario, expected count
+ tests/check_application.py, run_host_tests.sh, test_temperature_decode.c, lead_time.py: host verification and lead-time analysis
+START_HERE.md, TEST_REPORT.md: R6 instructions and evidence
+Removed stale build/probe binaries and obsolete nested R4 copy; original backup retains them.
+Unchanged: physical sensor driver sources, motor-control sources, Makefile, Momentics metadata, existing baseline CSV.

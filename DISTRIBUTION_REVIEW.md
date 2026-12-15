@@ -1,0 +1,3 @@
+# Review before distribution
+
+This is a private offline working package, not a submitted or publication-cleared repository. Verify source ownership, third-party material and license permissions with the project owner. The official competition rules provided require eligible individual/team entrants to be at least 18; obtain written organizer clarification if applicable before any entry. No license has been selected or granted on the user's behalf. The prior report and logs are included as historical evidence and should be reviewed for personal information and third-party marks before any authorized release.
